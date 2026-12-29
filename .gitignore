@@ -6,6 +6,7 @@ obj/
 *.user
 TestResults/
 local.settings.json
+config/ddocinfraisalive.json
 config/infraisalive.json
 .DS_Store
 docs/superpowers/

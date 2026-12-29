@@ -19,7 +19,7 @@ param enableAppInsights string = 'true'
 @description('Daily ingestion cap for the Log Analytics workspace, in GB (string because Bicep has no decimal type).')
 param appInsightsDailyCapGb string = '0.1'
 
-var adopterConfig = loadJsonContent('../config/infraisalive.json')
+var adopterConfig = loadJsonContent('../config/ddocinfraisalive.json')
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
 var tags = { 'azd-env-name': environmentName }
 var createApiApp = empty(existingApiClientId)

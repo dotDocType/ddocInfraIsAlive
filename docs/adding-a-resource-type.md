@@ -1,6 +1,6 @@
 # Adding a new resource type
 
-InfraIsAlive does not know specific Azure services. It knows **profiles**: small JSON descriptions of how to read a
+ddocInfraIsAlive does not know specific Azure services. It knows **profiles**: small JSON descriptions of how to read a
 resource's state through the generic Azure Resource Manager (ARM) REST API, and how to start it. Adding a type
 means writing a profile. No code change is needed.
 
@@ -27,7 +27,7 @@ means writing a profile. No code change is needed.
 | `ApiVersion` | ARM API version of the resource provider. |
 | `StatusPath` | Suffix added to the resource ID for the status read. Usually empty; `/instanceView` for VMs. |
 | `StatusField` | [JSONPath](https://www.newtonsoft.com/json/help/html/QueryJsonSelectToken.htm) (Newtonsoft syntax, filters supported) that selects the raw state. |
-| `StartAction` | Action POSTed as `{resourceId}/{StartAction}?api-version=...`. Omit it for a type that can't be started; InfraIsAlive then only reports `Stopped`. |
+| `StartAction` | Action POSTed as `{resourceId}/{StartAction}?api-version=...`. Omit it for a type that can't be started; ddocInfraIsAlive then only reports `Stopped`. |
 | `StateMap` | Raw value → `Online`, `Starting`, `Stopped`, `Stopping` or `Failed`. Matching ignores case. A raw value that isn't listed is reported as `Unknown`. |
 | `RequiredActions` | RBAC actions the Function needs for this type. `RbacSync` builds the custom role from them. |
 
@@ -73,7 +73,7 @@ az provider operation show --namespace Microsoft.Web \
 
 Use only `read` actions plus the start action. Never add write or delete actions.
 
-**5. Add the profile** under `ResourceTypes` in `config/infraisalive.json`, register a resource with that `Type`,
+**5. Add the profile** under `ResourceTypes` in `config/ddocinfraisalive.json`, register a resource with that `Type`,
 and run `azd up`.
 
 **6. Check it.** Call `/api/ensure` for the resource. `rawState` shows what your `StatusField` selected. If the
@@ -88,7 +88,7 @@ profile locally while waiting for an upstream fix.
 Built-in profiles live in `config/profiles.builtin.json`. To add one:
 
 1. Add the profile there.
-2. Record real responses (running and stopped) as fixtures in `tests/InfraIsAlive.Tests/Fixtures/`, **scrubbed**
+2. Record real responses (running and stopped) as fixtures in `tests/DdocInfraIsAlive.Tests/Fixtures/`, **scrubbed**
    of subscription IDs, tenant IDs and resource names (use `00000000-0000-0000-0000-000000000000` and
    `rg-example`).
 3. Add `[InlineData]` rows to `BuiltinProfile_ExtractsAndMaps` in `StateEvaluationTests.cs`.

@@ -1,6 +1,6 @@
 # Permissions reference
 
-InfraIsAlive works with three identities. Each one gets the least it needs.
+ddocInfraIsAlive works with three identities. Each one gets the least it needs.
 
 ## The Function's managed identity
 
@@ -8,7 +8,7 @@ A user-assigned managed identity, created by Bicep, used for two things:
 
 1. **Storage**: *Storage Blob Data Owner* on the Function's own storage account, which Flex Consumption needs for
    the deployment package and the host.
-2. **Target resources**: a **custom role** named `InfraIsAlive Resource Waker (<first 8 chars of the principal ID>)`,
+2. **Target resources**: a **custom role** named `ddocInfraIsAlive Resource Waker (<first 8 chars of the principal ID>)`,
    assigned **on each registered resource** (not on the subscription or resource group).
 
 Built-in roles such as *Virtual Machine Contributor* are deliberately not used, because they can also delete or
@@ -27,7 +27,7 @@ actually use**. For a profile of your own, see [adding-a-resource-type.md](addin
 
 ### How the role is kept in sync
 
-`tools/InfraIsAlive.RbacSync` runs as the azd `postprovision` hook, signed in as you:
+`tools/DdocInfraIsAlive.RbacSync` runs as the azd `postprovision` hook, signed in as you:
 
 1. Creates or updates the custom role (assignable at the subscription scope).
 2. Ensures one assignment per registered resource. IDs are deterministic, so re-runs are idempotent.
@@ -37,7 +37,7 @@ actually use**. For a profile of your own, see [adding-a-resource-type.md](addin
 To run it manually:
 
 ```sh
-dotnet run --project tools/InfraIsAlive.RbacSync -- \
+dotnet run --project tools/DdocInfraIsAlive.RbacSync -- \
   --subscription-id "$(azd env get-value AZURE_SUBSCRIPTION_ID)" \
   --principal-id "$(azd env get-value FUNCTION_PRINCIPAL_ID)" \
   --arm-endpoint "$(azd env get-value ARM_ENDPOINT)" \

@@ -1,11 +1,11 @@
-# InfraIsAlive
+# ddocInfraIsAlive
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Wake up the Azure resources your app needs, on demand, for almost nothing.**
 
 Many teams stop VMs and databases outside business hours to save money. Then a customer shows up at 23:30 and
-the product breaks. InfraIsAlive is a tiny Azure Function your products call before doing work. For each named
+the product breaks. ddocInfraIsAlive is a tiny Azure Function your products call before doing work. For each named
 resource it answers *"is it ready?"*, and if the resource is stopped, it **starts it right away**. Your product
 keeps calling until everything is `Online` and tells its user to wait in the meantime.
 
@@ -25,7 +25,7 @@ Request:
 
 ```http
 POST https://<your-function>.azurewebsites.net/api/ensure
-Authorization: Bearer <token for the InfraIsAlive app registration>
+Authorization: Bearer <token for the ddocInfraIsAlive app registration>
 Content-Type: application/json
 
 { "names": ["app-vm", "main-db", "typo"] }
@@ -43,7 +43,7 @@ Response (HTTP 200):
 }
 ```
 
-| Live Azure state | What InfraIsAlive does | `state` | `startTriggered` |
+| Live Azure state | What ddocInfraIsAlive does | `state` | `startTriggered` |
 |---|---|---|---|
 | Running / ready | nothing | `Online` | false |
 | Starting | nothing | `Starting` | false |
@@ -62,8 +62,15 @@ Response (HTTP 200):
 
 ## Quick start
 
-1. Copy `config/infraisalive.example.json` to `config/infraisalive.json` and register your resources and callers.
-2. Run `azd up`.
+1. Clone this repository:
+
+   ```sh
+   git clone https://github.com/dotDocType/ddocInfraIsAlive.git
+   cd ddocInfraIsAlive
+   ```
+
+2. Copy `config/ddocinfraisalive.example.json` to `config/ddocinfraisalive.json` and register your resources and callers.
+3. Run `azd up`.
 
 The full walkthrough is in **[docs/deployment.md](docs/deployment.md)**.
 
@@ -88,15 +95,21 @@ Free grants are shared with other Flex Consumption apps in the same subscription
 
 ## How it works
 
-- `src/InfraIsAlive.Functions`: the Function (.NET 10 isolated worker). Easy Auth validates the token and the code
+- `src/DdocInfraIsAlive.Functions`: the Function (.NET 10 isolated worker). Easy Auth validates the token and the code
   checks the caller's object ID against the allowlist.
-- `src/InfraIsAlive.Core`: config loading, a generic Azure Resource Manager client, and profile evaluation
+- `src/DdocInfraIsAlive.Core`: config loading, a generic Azure Resource Manager client, and profile evaluation
   (JSONPath to the raw state, then a state map).
-- `tools/InfraIsAlive.RbacSync`: runs after `azd provision`. It creates a least-privilege custom role from the
+- `tools/DdocInfraIsAlive.RbacSync`: runs after `azd provision`. It creates a least-privilege custom role from the
   profiles in use, assigns it on each registered resource, and removes assignments for resources you unregister.
 - `infra/`: Bicep for the Flex Consumption app, storage, the managed identity, optional monitoring, and
   (optionally) the Entra app registration.
 
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Copyright (c) 2026 D DOC SOFTWARE LTDA.
+
+The license covers the code. It gives no right to the dotDocType name or logos.

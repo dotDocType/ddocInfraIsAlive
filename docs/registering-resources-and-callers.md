@@ -1,6 +1,6 @@
 # Registering resources and allowing callers
 
-Everything here lives in `config/infraisalive.json`. Re-run `azd up` after every edit: the config file ships
+Everything here lives in `config/ddocinfraisalive.json`. Re-run `azd up` after every edit: the config file ships
 inside the Function package, and the permissions and the Easy Auth allowlist are re-applied from it.
 
 ## Register a resource
@@ -57,8 +57,8 @@ managed identity.
 
 The caller needs two values from the deployment, kept in its own configuration:
 
-- `InfraIsAlive:Url`: the value of `azd env get-value FUNCTION_URL`
-- `InfraIsAlive:Audience`: the value of `azd env get-value API_AUDIENCE` (the app registration's client ID)
+- `DdocInfraIsAlive:Url`: the value of `azd env get-value FUNCTION_URL`
+- `DdocInfraIsAlive:Audience`: the value of `azd env get-value API_AUDIENCE` (the app registration's client ID)
 
 ```csharp
 using System.Net.Http.Headers;
@@ -69,15 +69,15 @@ using Azure.Identity;
 public sealed record EnsureItem(string Name, string State, bool StartTriggered, string? RawState, string? Message);
 public sealed record EnsureResponse(List<EnsureItem> Results);
 
-public sealed class InfraIsAliveClient(HttpClient http, IConfiguration config)
+public sealed class DdocInfraIsAliveClient(HttpClient http, IConfiguration config)
 {
     // Use ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(...)) for a user-assigned identity.
     private readonly TokenCredential _credential = new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned);
 
     public async Task<EnsureResponse> EnsureAsync(IEnumerable<string> names, CancellationToken ct)
     {
-        var audience = config["InfraIsAlive:Audience"] ?? throw new InvalidOperationException("Missing InfraIsAlive:Audience");
-        var url = config["InfraIsAlive:Url"] ?? throw new InvalidOperationException("Missing InfraIsAlive:Url");
+        var audience = config["DdocInfraIsAlive:Audience"] ?? throw new InvalidOperationException("Missing DdocInfraIsAlive:Audience");
+        var url = config["DdocInfraIsAlive:Url"] ?? throw new InvalidOperationException("Missing DdocInfraIsAlive:Url");
 
         var token = await _credential.GetTokenAsync(new TokenRequestContext([$"{audience}/.default"]), ct);
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{url}/api/ensure")
