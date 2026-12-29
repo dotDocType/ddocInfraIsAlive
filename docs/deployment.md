@@ -35,10 +35,10 @@ can differ.
 ## 2. Configure
 
 ```sh
-cp config/infraisalive.example.json config/infraisalive.json
+cp config/ddocinfraisalive.example.json config/ddocinfraisalive.json
 ```
 
-Edit `config/infraisalive.json`. It is git-ignored, so your resource IDs never reach the repository.
+Edit `config/ddocinfraisalive.json`. It is git-ignored, so your resource IDs never reach the repository.
 
 ```json
 {
@@ -77,7 +77,7 @@ tokens, a `user_impersonation` scope, and the Azure CLI pre-authorized for it, s
 section 5 works without a consent prompt.
 
 ```sh
-appId=$(az ad app create --display-name "InfraIsAlive API" --sign-in-audience AzureADMyOrg --query appId -o tsv)
+appId=$(az ad app create --display-name "ddocInfraIsAlive API" --sign-in-audience AzureADMyOrg --query appId -o tsv)
 objectId=$(az ad app show --id "$appId" --query id -o tsv)
 scopeId=$(uuidgen)
 
@@ -87,8 +87,8 @@ az rest --method PATCH --url "https://graph.microsoft.com/v1.0/applications/$obj
     \"requestedAccessTokenVersion\": 2,
     \"oauth2PermissionScopes\": [{
       \"id\": \"$scopeId\", \"value\": \"user_impersonation\", \"type\": \"User\", \"isEnabled\": true,
-      \"adminConsentDisplayName\": \"Call InfraIsAlive\", \"adminConsentDescription\": \"Allows calling the InfraIsAlive ensure endpoint as the signed-in user.\",
-      \"userConsentDisplayName\": \"Call InfraIsAlive\", \"userConsentDescription\": \"Allows calling the InfraIsAlive ensure endpoint as you.\"
+      \"adminConsentDisplayName\": \"Call ddocInfraIsAlive\", \"adminConsentDescription\": \"Allows calling the ddocInfraIsAlive ensure endpoint as the signed-in user.\",
+      \"userConsentDisplayName\": \"Call ddocInfraIsAlive\", \"userConsentDescription\": \"Allows calling the ddocInfraIsAlive ensure endpoint as you.\"
     }]
   }
 }"
@@ -119,11 +119,11 @@ azd up
 
 `azd up` runs these steps in order:
 
-1. `scripts/check-config` checks that `config/infraisalive.json` exists, lists at least one caller, and has no
+1. `scripts/check-config` checks that `config/ddocinfraisalive.json` exists, lists at least one caller, and has no
    leftover placeholders.
 2. Bicep creates `rg-<environment>` with the Flex Consumption app, storage, a user-assigned managed identity,
    optional monitoring, and (on the default path) the app registration.
-3. `tools/InfraIsAlive.RbacSync` creates the custom role and assigns it on every registered resource. On the first
+3. `tools/DdocInfraIsAlive.RbacSync` creates the custom role and assigns it on every registered resource. On the first
    run, expect a few "Waiting for Entra/ARM replication" lines while the new identity propagates.
 4. The Function code is deployed, with your config file inside the package.
 
@@ -143,7 +143,7 @@ allowlist.
 ```sh
 # 1) add yourself
 az ad signed-in-user show --query id -o tsv
-#    paste that ID into AllowedCallerObjectIds in config/infraisalive.json, then:
+#    paste that ID into AllowedCallerObjectIds in config/ddocinfraisalive.json, then:
 azd provision && azd deploy
 
 # 2) call it
@@ -164,7 +164,7 @@ If the call fails, see [troubleshooting.md](troubleshooting.md).
 
 ## 6. Changing the configuration later
 
-Edit `config/infraisalive.json` and run `azd up` again. Permissions follow the config: new resources get an
+Edit `config/ddocinfraisalive.json` and run `azd up` again. Permissions follow the config: new resources get an
 assignment, removed resources lose theirs. Allowlist changes apply both to Easy Auth and to the in-code check.
 
 ## 7. Removing everything
@@ -182,7 +182,7 @@ principal=$(azd env get-value FUNCTION_PRINCIPAL_ID)
 apiClientId=$(azd env get-value API_CLIENT_ID)
 azd down --purge
 
-role="InfraIsAlive Resource Waker ($(echo "$principal" | cut -c1-8))"
+role="ddocInfraIsAlive Resource Waker ($(echo "$principal" | cut -c1-8))"
 az role assignment list --assignee "$principal" --all --query "[?roleDefinitionName=='$role'].id" -o tsv | xargs -n1 az role assignment delete --ids
 az role definition delete --name "$role"
 az ad app delete --id "$apiClientId"   # default path only

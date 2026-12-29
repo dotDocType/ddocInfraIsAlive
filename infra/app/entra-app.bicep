@@ -5,11 +5,13 @@ param environmentName string
 // Microsoft-wide well-known client ID of the Azure CLI. Pre-authorizing it lets an allowlisted user verify a
 // deployment with `az account get-access-token` without a consent prompt (otherwise AADSTS65001).
 var azureCliAppId = '04b07795-8ddb-461a-bbee-02f9e1bf7b46'
+// The scope ID seed and uniqueName identify the registration. Keep them as they are: changing uniqueName creates a
+// new registration with a new client ID, which breaks every caller of an existing deployment.
 var userImpersonationScopeId = guid('infraisalive', environmentName, 'user_impersonation')
 
 resource apiApp 'Microsoft.Graph/applications@v1.0' = {
   uniqueName: 'infraisalive-${environmentName}'
-  displayName: 'InfraIsAlive API (${environmentName})'
+  displayName: 'ddocInfraIsAlive API (${environmentName})'
   signInAudience: 'AzureADMyOrg'
   api: {
     requestedAccessTokenVersion: 2
@@ -19,10 +21,10 @@ resource apiApp 'Microsoft.Graph/applications@v1.0' = {
         value: 'user_impersonation'
         type: 'User'
         isEnabled: true
-        adminConsentDisplayName: 'Call InfraIsAlive'
-        adminConsentDescription: 'Allows calling the InfraIsAlive ensure endpoint as the signed-in user.'
-        userConsentDisplayName: 'Call InfraIsAlive'
-        userConsentDescription: 'Allows calling the InfraIsAlive ensure endpoint as you.'
+        adminConsentDisplayName: 'Call ddocInfraIsAlive'
+        adminConsentDescription: 'Allows calling the ddocInfraIsAlive ensure endpoint as the signed-in user.'
+        userConsentDisplayName: 'Call ddocInfraIsAlive'
+        userConsentDescription: 'Allows calling the ddocInfraIsAlive ensure endpoint as you.'
       }
     ]
     preAuthorizedApplications: [

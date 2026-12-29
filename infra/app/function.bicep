@@ -104,8 +104,8 @@ resource functionApp 'Microsoft.Web/sites@2024-04-01' = {
         AzureWebJobsStorage__accountName: storage.name
         AzureWebJobsStorage__credential: 'managedidentity'
         AzureWebJobsStorage__clientId: identity.properties.clientId
-        InfraIsAlive__ArmEndpoint: environment().resourceManager
-        InfraIsAlive__ManagedIdentityClientId: identity.properties.clientId
+        DdocInfraIsAlive__ArmEndpoint: environment().resourceManager
+        DdocInfraIsAlive__ManagedIdentityClientId: identity.properties.clientId
       },
       empty(appInsightsConnectionString) ? {} : { APPLICATIONINSIGHTS_CONNECTION_STRING: appInsightsConnectionString }
     )

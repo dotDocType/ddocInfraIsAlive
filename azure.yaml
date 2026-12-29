@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
-name: infraisalive
+name: ddocinfraisalive
 metadata:
-  template: infraisalive@0.1.0
+  template: ddocinfraisalive@0.1.0
 infra:
   provider: bicep
   path: infra
 services:
   api:
-    project: ./src/InfraIsAlive.Functions
+    project: ./src/DdocInfraIsAlive.Functions
     language: dotnet
     host: function
 hooks:
@@ -32,9 +32,9 @@ hooks:
   postprovision:
     posix:
       shell: sh
-      run: dotnet run --project ./tools/InfraIsAlive.RbacSync -- --subscription-id "$AZURE_SUBSCRIPTION_ID" --principal-id "$FUNCTION_PRINCIPAL_ID" --arm-endpoint "$ARM_ENDPOINT" --config-dir ./config
+      run: dotnet run --project ./tools/DdocInfraIsAlive.RbacSync -- --subscription-id "$AZURE_SUBSCRIPTION_ID" --principal-id "$FUNCTION_PRINCIPAL_ID" --arm-endpoint "$ARM_ENDPOINT" --config-dir ./config
       continueOnError: false
     windows:
       shell: pwsh
-      run: dotnet run --project ./tools/InfraIsAlive.RbacSync -- --subscription-id "$env:AZURE_SUBSCRIPTION_ID" --principal-id "$env:FUNCTION_PRINCIPAL_ID" --arm-endpoint "$env:ARM_ENDPOINT" --config-dir ./config
+      run: dotnet run --project ./tools/DdocInfraIsAlive.RbacSync -- --subscription-id "$env:AZURE_SUBSCRIPTION_ID" --principal-id "$env:FUNCTION_PRINCIPAL_ID" --arm-endpoint "$env:ARM_ENDPOINT" --config-dir ./config
       continueOnError: false
